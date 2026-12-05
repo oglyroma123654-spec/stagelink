@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIT MOBILE — личный кабинет</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#080d18;--panel:#101a2c;--panel2:#14223a;--line:#243653;--text:#f4f8ff;--muted:#91a3bd;--blue:#2787ff;--cyan:#39d7ff;--green:#54e0a2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#17345d 0,#080d18 42%);color:var(--text);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.app{max-width:440px;margin:auto;min-height:100vh;padding:18px 16px 100px}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 22px}
+.logo{font-weight:900;letter-spacing:1.7px;font-size:18px}.logo span{color:var(--cyan)}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#18365c;border:1px solid #32608d;font-weight:800}
+h1{font-size:25px;line-height:1.15;margin:0 0 5px}h2{font-size:19px;margin:0 0 13px}.sub{color:var(--muted);margin:0 0 18px;font-size:13px}
+.card{background:linear-gradient(145deg,rgba(20,34,58,.98),rgba(13,23,40,.98));border:1px solid var(--line);border-radius:20px;padding:17px;margin-bottom:13px;box-shadow:0 12px 30px #0002}
+.hero{background:linear-gradient(135deg,#1556a0,#12305b 65%,#10213d);border:1px solid #3676bb;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:#39d7ff18;right:-75px;top:-85px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.muted{color:var(--muted);font-size:12px}
+.big{font-size:38px;font-weight:850;letter-spacing:-1.5px;margin:7px 0 0}.big small{font-size:15px;color:#c4eaff;font-weight:600}
+.progress{height:8px;background:#ffffff25;border-radius:20px;margin:13px 0 8px;overflow:hidden}.progress i{display:block;width:64%;height:100%;background:linear-gradient(90deg,var(--cyan),#8cf2ff);border-radius:20px}
+.pill{font-size:11px;padding:5px 9px;border-radius:20px;background:#ffffff18;color:#d8efff}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 20px}
+.action{border:1px solid var(--line);background:#101a2c;border-radius:15px;padding:12px 4px;text-align:center;color:var(--text);font-size:11px;cursor:pointer}
+.action b{display:block;font-size:20px;margin-bottom:5px;color:var(--cyan);font-weight:500}
+.btn{border:0;border-radius:13px;background:linear-gradient(90deg,var(--blue),#18a9e8);color:white;font-weight:750;padding:12px 15px;cursor:pointer;width:100%;font-size:14px}
+.btn.secondary{background:#1a2b45;border:1px solid #355071;color:#dceaff}
+.section{display:none}.section.active{display:block}
+.planline{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #ffffff12}.planline:last-child{border:0}
+.tag{font-size:11px;color:#9feaff;background:#153958;padding:4px 8px;border-radius:8px}
+.choice{display:flex;gap:8px;margin:10px 0}.choice button{flex:1;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:#0d1728;color:#dbe8f8;cursor:pointer}.choice button.selected{border-color:var(--cyan);background:#12324d;color:white}
+.price{font-size:28px;font-weight:850;color:white}.price span{font-size:12px;color:var(--muted);font-weight:500}
+.item{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #ffffff12}.item:last-child{border:0}.ico{width:38px;height:38px;border-radius:12px;background:#173456;display:grid;place-items:center;color:var(--cyan);font-size:17px;flex-shrink:0}
+.item .grow{flex:1}.item strong{display:block;font-size:13px}.item small{color:var(--muted);font-size:11px}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(440px,100%);display:grid;grid-template-columns:repeat(4,1fr);padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#091321f2;backdrop-filter:blur(18px);border-top:1px solid #263a56;z-index:5}
+.nav button{background:none;border:0;color:#8195b2;font-size:10px;padding:5px;cursor:pointer}.nav button b{display:block;font-size:19px;margin-bottom:2px;font-weight:500}.nav button.active{color:var(--cyan)}
+.notice{font-size:11px;color:#8fa5c1;text-align:center;margin-top:16px}
+input{accent-color:var(--cyan);width:100%}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#e8f7ff;color:#10243d;padding:10px 15px;border-radius:12px;font-size:12px;display:none;box-shadow:0 8px 30px #0005;z-index:30;max-width:90%;text-align:center}
+
+.auth-wrap{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 0%,#173b69 0,#080d18 52%);display:flex;align-items:center;justify-content:center;padding:22px;overflow:auto}
+.auth{width:100%;max-width:390px}.auth-brand{text-align:center;font-size:22px;font-weight:900;letter-spacing:2px;margin-bottom:34px}.auth-brand span{color:var(--cyan)}
+.auth h1{font-size:27px;margin-bottom:8px}.auth-copy{color:var(--muted);font-size:13px;margin:0 0 22px}
+.auth-tabs{display:flex;background:#0c1728;border:1px solid var(--line);padding:4px;border-radius:13px;margin-bottom:18px}
+.auth-tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:10px;border-radius:10px;font-weight:700}
+.auth-tabs button.active{background:#1a3557;color:white}.field-label{display:block;font-size:12px;color:#b5c6dc;margin:15px 0 7px}
+.auth input{width:100%;padding:14px;border-radius:12px;border:1px solid #304765;background:#0b1525;color:white;font-size:16px;outline:none}
+.auth input:focus{border-color:var(--cyan)}.auth .btn{margin-top:20px;padding:14px}
+.auth-foot{text-align:center;color:#8297b3;font-size:11px;line-height:1.5;margin-top:18px}
+.auth-link{color:var(--cyan);background:none;border:0;padding:0;font:inherit;cursor:pointer}.auth-hidden{display:none!important}
+.auth-status{display:none;margin-top:14px;padding:12px 13px;border-radius:12px;font-size:12px;line-height:1.45;border:1px solid #355071;background:#10233b;color:#dceeff;overflow-wrap:anywhere}.auth-status.show{display:block}.auth-status.error{border-color:#a94d5b;background:#351923;color:#ffdce2}.auth-status.success{border-color:#2b8d70;background:#103329;color:#c9ffea}.auth-status.info{border-color:#3979b5;background:#102b49;color:#d7edff}.auth-actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px}
+
+</style>
+</head>
+<body>
+
+<div class="auth-wrap" id="authScreen"><div class="auth">
+<div class="auth-brand">MIT <span>MOBILE</span></div>
+<div id="authMain">
+<h1 id="authTitle">Твоя связь начинается здесь</h1>
+<p class="auth-copy" id="authCopy">Войди в личный кабинет или создай аккаунт MIT MOBILE</p>
+<div class="auth-tabs"><button class="active" id="loginTab" onclick="setAuthMode('login')">Войти</button><button id="registerTab" onclick="setAuthMode('register')">Регистрация</button></div>
+<div id="nameField" class="auth-hidden"><label class="field-label" for="authName">Как тебя зовут?</label><input id="authName" type="text" autocomplete="name" placeholder="Имя"></div>
+<div id="phoneField" class="auth-hidden"><label class="field-label" for="authPhone">Номер телефона</label><input id="authPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__"></div>
+<label class="field-label" for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com">
+<label class="field-label" for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Не менее 8 символов">
+<button class="btn" onclick="continueAuth()" id="authSubmit">Войти</button>
+<div id="authStatus" class="auth-status" role="status" aria-live="polite"></div>
+<div class="auth-actions"><button class="auth-link" id="resendBtn" onclick="resendConfirmation()" style="display:none">Отправить письмо ещё раз</button><button class="auth-link" id="resetBtn" onclick="resetPassword()">Забыли пароль?</button></div>
+<p class="auth-foot" id="authHint">Вход защищён Supabase Auth. Для регистрации потребуется подтвердить почту, если подтверждение включено в настройках проекта.</p>
+</div>
+<div class="auth-foot" style="margin-top:26px">MIT MOBILE · Твоя связь. Твои правила.</div>
+</div></div>
+
+<div class="app">
+<header><div class="logo">MIT <span>MOBILE</span></div><div class="avatar" onclick="show('profile')">М</div></header>
+
+<section id="home" class="section active">
+  <h1>Привет, <span id="helloName">друг</span> 👋</h1><p class="sub">Всё важное по связи — на одном экране</p>
+  <div class="card hero">
+    <div class="row"><span class="pill">ТВОЙ НОМЕР</span><span class="pill">ДЕМО-БАЛАНС</span></div>
+    <div id="subscriberNumber" style="font-size:18px;font-weight:750;margin-top:9px">Номер не подключён</div>
+    <div class="muted" style="color:#c2d9f5;margin-top:13px">Остаток интернета</div>
+    <div class="big">32.4 <small>из 50 ГБ</small></div>
+    <div class="progress"><i></i></div>
+    <div class="row"><span class="muted" style="color:#c2d9f5">Использовано 17.6 ГБ</span><span class="muted" style="color:#c2d9f5">До 24 декабря</span></div>
+  </div>
+  <div class="actions">
+    <button class="action" onclick="toast('Демо: выбор контакта для передачи ГБ')"><b>⇧</b>Передать ГБ</button>
+    <button class="action" onclick="show('history')"><b>↗</b>Расходы</button>
+    <button class="action" onclick="toast('Демо: управление семейной группой')"><b>♧</b>Семья</button>
+    <button class="action" onclick="toast('Поддержка MIT MOBILE скоро будет здесь')"><b>?</b>Помощь</button>
+  </div>
+  <div class="card">
+    <div class="row"><div><div class="muted">СОХРАНЁННЫЙ ВЫБОР</div><strong id="homePlanName" style="font-size:17px">MIT Balance 50</strong></div><span class="tag">Макет</span></div>
+    <div class="planline"><span class="muted">Интернет</span><strong id="homeData">50 ГБ</strong></div>
+    <div class="planline"><span class="muted">Минуты</span><strong id="homeMinutes">300 минут</strong></div>
+    <div class="planline"><span class="muted">Абонентская плата</span><strong id="homeMonthly">3 490 ₸ / мес.</strong></div>
+    <button class="btn secondary" style="margin-top:13px" onclick="show('plans')">Настроить тариф</button>
+  </div>
+  <div class="card">
+    <div class="row"><strong>Быстрый совет</strong><span class="tag">MIT AI</span></div>
+    <p class="sub" style="margin:8px 0 12px">По демонстрационным данным у тебя остаётся много интернета. Возможно, в следующем месяце тебе подойдёт тариф поменьше.</p>
+    <button class="btn secondary" onclick="toast('Демо: MIT AI подберёт тариф по твоим расходам')">Подобрать тариф</button>
+  </div>
+</section>
+
+<section id="plans" class="section">
+  <h1>Твой тариф</h1><p class="sub">Собери пакет под себя — без лишних услуг</p>
+  <div class="card">
+    <div class="muted">ИНТЕРНЕТ В МЕСЯЦ</div><div class="choice" id="dataChoice"><button onclick="pickData(20,this)">20 ГБ</button><button class="selected" onclick="pickData(50,this)">50 ГБ</button><button onclick="pickData(100,this)">100 ГБ</button></div>
+    <div class="muted" style="margin-top:18px">МИНУТЫ</div><div class="choice" id="minsChoice"><button onclick="pickMins(100,this)">100</button><button class="selected" onclick="pickMins(300,this)">300</button><button onclick="pickMins(600,this)">600</button></div>
+    <div class="row" style="margin-top:18px"><div><div class="muted">ТВОЯ ЦЕНА</div><div class="price" id="price">3 490 ₸ <span>/ месяц</span></div></div><span class="tag">Конструктор</span></div>
+    <button class="btn" style="margin-top:15px" onclick="saveTariff()">Сохранить мой выбор</button>
+  </div>
+  <div class="card"><strong>Что входит</strong><div class="item"><div class="ico">◎</div><div class="grow"><strong>Контроль расходов</strong><small>Видно, куда уходят деньги и гигабайты</small></div></div><div class="item"><div class="ico">⇄</div><div class="grow"><strong>Гибкая настройка</strong><small>Меняй объём пакета под свои задачи</small></div></div><div class="item"><div class="ico">♧</div><div class="grow"><strong>Семейный доступ</strong><small>Общий пакет для близких — идея в разработке</small></div></div></div>
+</section>
+
+<section id="history" class="section">
+  <h1>Расходы</h1><p class="sub">Понятная история без неожиданных списаний</p>
+  <div class="card"><div class="muted">РАСХОДЫ ЗА ДЕКАБРЬ</div><div class="price" style="margin:5px 0">3 490 ₸</div><div class="muted">Демонстрационный пример</div></div>
+  <div class="card"><strong>Последние операции</strong>
+    <div class="item"><div class="ico">✓</div><div class="grow"><strong>Абонентская плата</strong><small>1 декабря · MIT Balance 50</small></div><strong>−3 490 ₸</strong></div>
+    <div class="item"><div class="ico">◎</div><div class="grow"><strong>Мобильный интернет</strong><small>Включён в тариф</small></div><strong>0 ₸</strong></div>
+    <div class="item"><div class="ico">☎</div><div class="grow"><strong>Звонки</strong><small>В пределах пакета</small></div><strong>0 ₸</strong></div>
+  </div>
+  <p class="notice">Все операции на этом экране вымышлены и показаны для демонстрации интерфейса.</p>
+</section>
+
+<section id="profile" class="section">
+  <h1>Профиль</h1><p class="sub">Аккаунт и настройки связи</p>
+  <div class="card"><div class="row"><div class="avatar" style="width:48px;height:48px">М</div><div style="flex:1"><strong id="profileName">Пользователь</strong><div class="muted" id="profilePhone">Телефон не указан</div><div class="muted" id="profileEmail"></div></div><span class="tag" id="profileStatus">Не вошёл</span></div><button class="btn secondary" id="signOutBtn" style="margin-top:14px;display:none" onclick="signOut()">Выйти из аккаунта</button></div>
+  <div class="card">
+    <div class="item" onclick="toast('Демо: личные данные')"><div class="ico">♙</div><div class="grow"><strong>Личные данные</strong><small>Имя, номер, контакты</small></div><span>›</span></div>
+    <div class="item" onclick="toast('Демо: управление безопасностью')"><div class="ico">⌑</div><div class="grow"><strong>Безопасность</strong><small>Пароль и защита аккаунта</small></div><span>›</span></div>
+    <div class="item" onclick="toast('Демо: уведомления')"><div class="ico">♧</div><div class="grow"><strong>Уведомления</strong><small>Расходы, платежи, акции</small></div><span>›</span></div>
+    <div class="item" onclick="toast('Демо: служба поддержки')"><div class="ico">?</div><div class="grow"><strong>Поддержка</strong><small>Помощь и ответы на вопросы</small></div><span>›</span></div>
+    <div class="item" onclick="toast('MIT MOBILE — Твоя связь. Твои правила.')"><div class="ico">ⓘ</div><div class="grow"><strong>О MIT MOBILE</strong><small>О проекте и условиях</small></div><span>›</span></div>
+  </div>
+  <p class="notice">MIT MOBILE — концепт будущего виртуального оператора. Аккаунт и настройки тарифа сохраняются в базе. Реальная связь, SIM/eSIM, SMS и платежи пока не предоставляются. Цены и остатки на главном экране — демонстрационные.</p>
+</section>
+</div>
+<nav class="nav">
+<button class="active" data-page="home" onclick="show('home')"><b>⌂</b>Главная</button>
+<button data-page="plans" onclick="show('plans')"><b>▤</b>Тарифы</button>
+<button data-page="history" onclick="show('history')"><b>◷</b>Расходы</button>
+<button data-page="profile" onclick="show('profile')"><b>♙</b>Профиль</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+function show(id){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'})}
+let data=50,mins=300;
+function updatePrice(){let p= data===20?1990:data===50?2990:4490;p+=mins===100?0:mins===300?500:1000;document.getElementById('price').innerHTML=p.toLocaleString('ru-RU')+' ₸ <span>/ месяц</span>'}
+function pickData(v,el){data=v;document.querySelectorAll('#dataChoice button').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');updatePrice()}
+function pickMins(v,el){mins=v;document.querySelectorAll('#minsChoice button').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');updatePrice()}
+let timer;function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(timer);timer=setTimeout(()=>t.style.display='none',2600)}
+
+// MIT MOBILE backend: Supabase Auth + Postgres
+const SUPABASE_URL = 'https://zsnnryqcfoeupocwgyyt.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_vDqhPzzyftnFrKr7e8JYpg_piEnzqcF';
+const MIT_MOBILE_SITE_URL = 'https://oglyroma123654-spec.github.io/stagelink/mitmobile/';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let authMode='login';
+let currentUser=null;
+let pendingConfirmationEmail='';
+// Allow submitting the auth screen with the keyboard as well as the main button.
+['authName','authPhone','authEmail','authPassword'].forEach(id=>{const field=document.getElementById(id);field.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();continueAuth();}})});
+function authStatus(message,type='info'){const el=document.getElementById('authStatus');el.textContent=message;el.className='auth-status show '+type;}
+function clearAuthStatus(){const el=document.getElementById('authStatus');el.textContent='';el.className='auth-status';document.getElementById('resendBtn').style.display='none';}
+function setAuthMode(mode){
+ authMode=mode;clearAuthStatus();
+ document.getElementById('resetBtn').style.display=mode==='login'?'inline':'none';
+ document.getElementById('loginTab').classList.toggle('active',mode==='login');
+ document.getElementById('registerTab').classList.toggle('active',mode==='register');
+ document.getElementById('nameField').classList.toggle('auth-hidden',mode!=='register');
+ document.getElementById('phoneField').classList.toggle('auth-hidden',mode!=='register');
+ document.getElementById('authTitle').textContent=mode==='register'?'Создай свой MIT аккаунт':'С возвращением!';
+ document.getElementById('authCopy').textContent=mode==='register'?'Заполни данные для создания аккаунта':'Войди в личный кабинет MIT MOBILE';
+ document.getElementById('authSubmit').textContent=mode==='register'?'Создать аккаунт':'Войти';
+ document.getElementById('authPassword').autocomplete=mode==='register'?'new-password':'current-password';
+}
+function showAuth(){document.getElementById('authScreen').classList.remove('auth-hidden')}
+function hideAuth(){document.getElementById('authScreen').classList.add('auth-hidden')}
+function authErrorMessage(error){
+ const m=(error&&error.message)||'Не удалось выполнить запрос';
+ if(/Invalid login credentials/i.test(m)) return 'Неверная почта или пароль.';
+ if(/User already registered/i.test(m)) return 'Этот email уже зарегистрирован. Переключись на «Войти».';
+ if(/Email not confirmed/i.test(m)) return 'Аккаунт уже создан, но почта ещё не подтверждена. Нажми «Отправить письмо ещё раз», открой письмо MIT MOBILE и перейди по ссылке.';
+ if(/User already registered|already been registered/i.test(m)) return 'Аккаунт с этой почтой уже существует. Попробуй войти. Если почта не подтверждена, отправь письмо повторно.';
+ if(/email rate limit exceeded|rate limit/i.test(m)) return 'Слишком много запросов на отправку писем. Подожди немного и попробуй снова.';
+ if(/invalid email/i.test(m)) return 'Проверь адрес электронной почты.';
+ if(/Password should be at least/i.test(m)) return 'Пароль должен содержать не менее 8 символов.';
+ if(/redirect.*(not allowed|allow list)|requested path is invalid/i.test(m)) return 'Сайт ещё не добавлен в список разрешённых адресов Supabase. Нужно добавить MIT MOBILE в Auth → URL Configuration.';
+ if(/Failed to fetch|NetworkError|fetch/i.test(m)) return 'Не удалось связаться с сервером. Проверь интернет и попробуй ещё раз.';
+ return m;
+}
+async function continueAuth(){
+ const email=document.getElementById('authEmail').value.trim().toLowerCase();
+ const password=document.getElementById('authPassword').value;
+ const name=document.getElementById('authName').value.trim();
+ const phone=document.getElementById('authPhone').value.trim();
+ if(!/^\S+@\S+\.\S+$/.test(email)){authStatus('Введи корректную электронную почту.','error');return}
+ if(password.length<8){authStatus('Пароль должен содержать не менее 8 символов.','error');return}
+ if(authMode==='register'&&!name){authStatus('Напиши своё имя.','error');return}
+ const btn=document.getElementById('authSubmit');
+ const modeAtStart=authMode;btn.disabled=true;btn.textContent=modeAtStart==='register'?'Создаём аккаунт…':'Входим…';clearAuthStatus();
+ try{
+  if(modeAtStart==='register'){
+   const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:name,phone:phone},emailRedirectTo:MIT_MOBILE_SITE_URL}});
+   if(error) throw error;
+   // Supabase may return an empty identities array when this email already exists.
+   if(data.user && Array.isArray(data.user.identities) && data.user.identities.length===0){
+    pendingConfirmationEmail=email;
+    authStatus('Похоже, аккаунт с этой почтой уже существует. Попробуй войти. Если почта ещё не подтверждена, отправь письмо повторно.','info');
+    document.getElementById('resendBtn').style.display='inline';
+   }
+   else if(data.session&&data.user){await onSignedIn(data.user);authStatus('Аккаунт создан. Добро пожаловать в MIT MOBILE!','success');}
+   else if(data.user){
+    pendingConfirmationEmail=email;
+    authStatus('Заявка на регистрацию обработана. Если адрес новый, письмо подтверждения отправлено на '+email+'. Проверь также папки «Спам» и «Промоакции». После подтверждения вернись и войди.','success');
+    document.getElementById('resendBtn').style.display='inline';
+    document.getElementById('authHint').textContent='Ссылка из письма вернёт тебя на эту страницу. Затем войди с той же почтой и паролем.';
+   } else {authStatus('Сервис не вернул данные аккаунта. Попробуй ещё раз чуть позже.','error');}
+  }else{
+   const {data,error}=await sb.auth.signInWithPassword({email,password});
+   if(error){
+    if(error.code==='email_not_confirmed'||/Email not confirmed/i.test(error.message||'')){pendingConfirmationEmail=email;authStatus(authErrorMessage(error),'error');document.getElementById('resendBtn').style.display='inline';return;}
+    throw error;
+   }
+   if(!data.user) throw new Error('Аккаунт не найден. Проверь почту и пароль.');
+   await onSignedIn(data.user);toast('Ты вошёл в MIT MOBILE!');
+  }
+ }catch(e){authStatus(authErrorMessage(e),'error');}
+ finally{btn.disabled=false;btn.textContent=authMode==='register'?'Создать аккаунт':'Войти'}
+}
+async function resendConfirmation(){
+ const email=pendingConfirmationEmail||document.getElementById('authEmail').value.trim().toLowerCase();
+ if(!/^\S+@\S+\.\S+$/.test(email)){authStatus('Сначала введи почту, на которую регистрировался.','error');return}
+ const b=document.getElementById('resendBtn');b.disabled=true;b.textContent='Отправляем…';
+ try{const {error}=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:MIT_MOBILE_SITE_URL}});if(error)throw error;authStatus('Если для этой почты ожидается подтверждение, письмо отправлено повторно. Проверь входящие и спам.','success');}
+ catch(e){authStatus(authErrorMessage(e),'error')}
+ finally{b.disabled=false;b.textContent='Отправить письмо ещё раз'}
+}
+async function resetPassword(){
+ const email=document.getElementById('authEmail').value.trim().toLowerCase();
+ if(!/^\S+@\S+\.\S+$/.test(email)){authStatus('Сначала введи свою электронную почту.','error');return}
+ try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:MIT_MOBILE_SITE_URL});if(error)throw error;authStatus('Если аккаунт с этой почтой существует, инструкция по смене пароля будет отправлена на неё.','success')}
+ catch(e){authStatus(authErrorMessage(e),'error')}
+}
+async function onSignedIn(user){
+ currentUser=user;
+ const meta=user.user_metadata||{};
+ let profile={full_name:meta.full_name||'Пользователь',phone:meta.phone||''};
+ // Create/update the user's own profile after the first successful sign-in.
+ const {error:profileWriteError}=await sb.from('profiles').upsert({id:user.id,full_name:profile.full_name,phone:profile.phone,updated_at:new Date().toISOString()},{onConflict:'id'});
+ if(profileWriteError) console.warn('MIT profile save:',profileWriteError.message);
+ const {data,error}=await sb.from('profiles').select('full_name,phone').eq('id',user.id).maybeSingle();
+ if(!error&&data) profile=data;
+ document.getElementById('helloName').textContent=profile.full_name||'друг';
+ document.getElementById('profileName').textContent=profile.full_name||'Пользователь';
+ document.getElementById('profilePhone').textContent=profile.phone||'Телефон не указан';
+ document.getElementById('profileEmail').textContent=user.email||'';
+ document.getElementById('subscriberNumber').textContent=profile.phone||'Номер не подключён';
+ document.getElementById('profileStatus').textContent='Аккаунт';
+ document.getElementById('signOutBtn').style.display='block';
+ hideAuth();
+ await loadTariff();
+ show('home');
+}
+async function loadTariff(){
+ if(!currentUser)return;
+ const {data:settings,error}=await sb.from('user_tariff_settings').select('internet_gb,minutes').eq('user_id',currentUser.id).maybeSingle();
+ if(error){console.warn(error.message);return}
+ if(settings){data=settings.internet_gb;mins=settings.minutes;syncTariffUI()}
+}
+function syncTariffUI(){
+ document.querySelectorAll('#dataChoice button').forEach(b=>b.classList.toggle('selected',Number.parseInt(b.textContent,10)===data));
+ document.querySelectorAll('#minsChoice button').forEach(b=>b.classList.toggle('selected',Number.parseInt(b.textContent,10)===mins));
+ updatePrice();
+ const cost=priceValue();
+ document.getElementById('homePlanName').textContent='MIT Balance '+data;
+ document.getElementById('homeData').textContent=data+' ГБ';
+ document.getElementById('homeMinutes').textContent=mins+' минут';
+ document.getElementById('homeMonthly').textContent=cost.toLocaleString('ru-RU')+' ₸ / мес.';
+}
+function priceValue(){let p=data===20?1990:data===50?2990:4490;p+=mins===100?0:mins===300?500:1000;return p}
+async function saveTariff(){
+ if(!currentUser){toast('Сначала войди в аккаунт');return}
+ const {error}=await sb.from('user_tariff_settings').upsert({user_id:currentUser.id,internet_gb:data,minutes:mins,updated_at:new Date().toISOString()});
+ if(error){toast('Не удалось сохранить: '+error.message);return}
+ syncTariffUI();toast('Твой выбор сохранён в аккаунте. Это не подключение мобильной связи.');
+}
+async function signOut(){
+ const {error}=await sb.auth.signOut();
+ if(error){toast(error.message);return}
+ currentUser=null;document.getElementById('profileStatus').textContent='Не вошёл';document.getElementById('signOutBtn').style.display='none';showAuth();setAuthMode('login');toast('Ты вышел из аккаунта');
+}
+sb.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_IN'&&session?.user&&!currentUser){onSignedIn(session.user)}
+ if(event==='SIGNED_OUT'){currentUser=null}
+});
+(async()=>{
+ const hash=new URLSearchParams(window.location.hash.slice(1));
+ const authErr=hash.get('error_description')||hash.get('error');
+ if(authErr){showAuth();authStatus(decodeURIComponent(authErr.replace(/\+/g,' ')),'error');history.replaceState(null,'',window.location.pathname+window.location.search);}
+ const {data:{session},error}=await sb.auth.getSession();
+ if(error){showAuth();authStatus('Не удалось проверить сессию: '+error.message,'error');return}
+ if(session?.user) await onSignedIn(session.user); else showAuth();
+})();
+
+</script>
+</body></html>
