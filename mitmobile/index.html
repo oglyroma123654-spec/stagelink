@@ -78,12 +78,12 @@ input{accent-color:var(--cyan);width:100%}
 <section id="home" class="section active">
   <h1>Привет, <span id="helloName">друг</span> 👋</h1><p class="sub">Всё важное по связи — на одном экране</p>
   <div class="card hero">
-    <div class="row"><span class="pill">ТВОЙ НОМЕР</span><span class="pill">ДЕМО-БАЛАНС</span></div>
+    <div class="row"><span class="pill">АККАУНТ MIT</span><span class="pill">ДЕМО-РЕЖИМ</span></div>
     <div id="subscriberNumber" style="font-size:18px;font-weight:750;margin-top:9px">Номер не подключён</div>
-    <div class="muted" style="color:#c2d9f5;margin-top:13px">Остаток интернета</div>
+    <div class="muted" style="color:#c2d9f5;margin-top:13px">Пример отображения остатка интернета</div>
     <div class="big">32.4 <small>из 50 ГБ</small></div>
     <div class="progress"><i></i></div>
-    <div class="row"><span class="muted" style="color:#c2d9f5">Использовано 17.6 ГБ</span><span class="muted" style="color:#c2d9f5">До 24 декабря</span></div>
+    <div class="row"><span class="muted" style="color:#c2d9f5">Использовано 17.6 ГБ</span><span class="muted" style="color:#c2d9f5">Демо-данные</span></div>
   </div>
   <div class="actions">
     <button class="action" onclick="toast('Демо: выбор контакта для передачи ГБ')"><b>⇧</b>Передать ГБ</button>
@@ -92,10 +92,10 @@ input{accent-color:var(--cyan);width:100%}
     <button class="action" onclick="toast('Поддержка MIT MOBILE скоро будет здесь')"><b>?</b>Помощь</button>
   </div>
   <div class="card">
-    <div class="row"><div><div class="muted">СОХРАНЁННЫЙ ВЫБОР</div><strong id="homePlanName" style="font-size:17px">MIT Balance 50</strong></div><span class="tag">Макет</span></div>
+    <div class="row"><div><div class="muted">СОХРАНЁННЫЙ ВЫБОР</div><strong id="homePlanName" style="font-size:17px">MIT Smart</strong></div><span class="tag">Макет</span></div>
     <div class="planline"><span class="muted">Интернет</span><strong id="homeData">50 ГБ</strong></div>
     <div class="planline"><span class="muted">Минуты</span><strong id="homeMinutes">300 минут</strong></div>
-    <div class="planline"><span class="muted">Абонентская плата</span><strong id="homeMonthly">3 490 ₸ / мес.</strong></div>
+    <div class="planline"><span class="muted">Абонентская плата</span><strong id="homeMonthly">2 990 ₸ / мес.</strong></div>
     <button class="btn secondary" style="margin-top:13px" onclick="show('plans')">Настроить тариф</button>
   </div>
   <div class="card">
@@ -106,21 +106,43 @@ input{accent-color:var(--cyan);width:100%}
 </section>
 
 <section id="plans" class="section">
-  <h1>Твой тариф</h1><p class="sub">Собери пакет под себя — без лишних услуг</p>
-  <div class="card">
-    <div class="muted">ИНТЕРНЕТ В МЕСЯЦ</div><div class="choice" id="dataChoice"><button onclick="pickData(20,this)">20 ГБ</button><button class="selected" onclick="pickData(50,this)">50 ГБ</button><button onclick="pickData(100,this)">100 ГБ</button></div>
-    <div class="muted" style="margin-top:18px">МИНУТЫ</div><div class="choice" id="minsChoice"><button onclick="pickMins(100,this)">100</button><button class="selected" onclick="pickMins(300,this)">300</button><button onclick="pickMins(600,this)">600</button></div>
-    <div class="row" style="margin-top:18px"><div><div class="muted">ТВОЯ ЦЕНА</div><div class="price" id="price">3 490 ₸ <span>/ месяц</span></div></div><span class="tag">Конструктор</span></div>
-    <button class="btn" style="margin-top:15px" onclick="saveTariff()">Сохранить мой выбор</button>
+  <h1>Тарифы MIT</h1><p class="sub">Выбери пакет, который подходит именно тебе</p>
+  <div class="card" style="border-color:#2b83c8;background:linear-gradient(145deg,#12365b,#101a2c)">
+    <div class="row"><strong>MIT Start</strong><span class="tag">Доступный старт</span></div>
+    <div class="price" style="margin:8px 0">1 890 ₸ <span>/ месяц</span></div>
+    <div class="planline"><span class="muted">Интернет</span><strong>10 ГБ</strong></div>
+    <div class="planline"><span class="muted">Минуты</span><strong>100 минут</strong></div>
+    <button class="btn" style="margin-top:13px" onclick="selectPlan('start')">Выбрать MIT Start</button>
   </div>
-  <div class="card"><strong>Что входит</strong><div class="item"><div class="ico">◎</div><div class="grow"><strong>Контроль расходов</strong><small>Видно, куда уходят деньги и гигабайты</small></div></div><div class="item"><div class="ico">⇄</div><div class="grow"><strong>Гибкая настройка</strong><small>Меняй объём пакета под свои задачи</small></div></div><div class="item"><div class="ico">♧</div><div class="grow"><strong>Семейный доступ</strong><small>Общий пакет для близких — идея в разработке</small></div></div></div>
+  <div class="card">
+    <div class="row"><strong>MIT Smart</strong><span class="tag">На каждый день</span></div>
+    <div class="price" style="margin:8px 0">2 990 ₸ <span>/ месяц</span></div>
+    <div class="planline"><span class="muted">Интернет</span><strong>25 ГБ</strong></div>
+    <div class="planline"><span class="muted">Минуты</span><strong>200 минут</strong></div>
+    <button class="btn" style="margin-top:13px" onclick="selectPlan('smart')">Выбрать MIT Smart</button>
+  </div>
+  <div class="card">
+    <div class="row"><strong>MIT Pro</strong><span class="tag">Больше возможностей</span></div>
+    <div class="price" style="margin:8px 0">3 990 ₸ <span>/ месяц</span></div>
+    <div class="planline"><span class="muted">Интернет</span><strong>40 ГБ</strong></div>
+    <div class="planline"><span class="muted">Минуты</span><strong>400 минут</strong></div>
+    <button class="btn" style="margin-top:13px" onclick="selectPlan('pro')">Выбрать MIT Pro</button>
+  </div>
+  <div class="card">
+    <div class="row"><strong>MIT Unlimited</strong><span class="tag">Максимальный пакет</span></div>
+    <div class="price" style="margin:8px 0">5 990 ₸ <span>/ месяц</span></div>
+    <div class="planline"><span class="muted">Интернет</span><strong>100 ГБ</strong></div>
+    <div class="planline"><span class="muted">Минуты</span><strong>800 минут</strong></div>
+    <button class="btn" style="margin-top:13px" onclick="selectPlan('unlimited')">Выбрать MIT Unlimited</button>
+  </div>
+  <p class="notice">Тарифы представлены как концепция MIT MOBILE. Выбор сохраняется в аккаунте, но пока не подключает мобильную сеть и не списывает деньги. Фактические пакеты и цены будут подтверждены после договора с оператором.</p>
 </section>
 
 <section id="history" class="section">
   <h1>Расходы</h1><p class="sub">Понятная история без неожиданных списаний</p>
-  <div class="card"><div class="muted">РАСХОДЫ ЗА ДЕКАБРЬ</div><div class="price" style="margin:5px 0">3 490 ₸</div><div class="muted">Демонстрационный пример</div></div>
+  <div class="card"><div class="muted">РАСХОДЫ ЗА ДЕКАБРЬ</div><div class="price" style="margin:5px 0">2 990 ₸</div><div class="muted">Демонстрационный пример</div></div>
   <div class="card"><strong>Последние операции</strong>
-    <div class="item"><div class="ico">✓</div><div class="grow"><strong>Абонентская плата</strong><small>1 декабря · MIT Balance 50</small></div><strong>−3 490 ₸</strong></div>
+    <div class="item"><div class="ico">✓</div><div class="grow"><strong>Абонентская плата</strong><small>Демо-запись · MIT Smart</small></div><strong>−2 990 ₸</strong></div>
     <div class="item"><div class="ico">◎</div><div class="grow"><strong>Мобильный интернет</strong><small>Включён в тариф</small></div><strong>0 ₸</strong></div>
     <div class="item"><div class="ico">☎</div><div class="grow"><strong>Звонки</strong><small>В пределах пакета</small></div><strong>0 ₸</strong></div>
   </div>
@@ -149,10 +171,13 @@ input{accent-color:var(--cyan);width:100%}
 <div class="toast" id="toast"></div>
 <script>
 function show(id){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'})}
-let data=50,mins=300;
-function updatePrice(){let p= data===20?1990:data===50?2990:4490;p+=mins===100?0:mins===300?500:1000;document.getElementById('price').innerHTML=p.toLocaleString('ru-RU')+' ₸ <span>/ месяц</span>'}
-function pickData(v,el){data=v;document.querySelectorAll('#dataChoice button').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');updatePrice()}
-function pickMins(v,el){mins=v;document.querySelectorAll('#minsChoice button').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');updatePrice()}
+let data=25,mins=200,selectedPlan='smart';
+const MIT_PLANS={start:{name:'MIT Start',gb:10,minutes:100,price:1890},smart:{name:'MIT Smart',gb:25,minutes:200,price:2990},pro:{name:'MIT Pro',gb:40,minutes:400,price:3990},unlimited:{name:'MIT Unlimited',gb:100,minutes:800,price:5990}};
+function planKeyFromSettings(gb,minutes){return Object.keys(MIT_PLANS).find(k=>MIT_PLANS[k].gb===Number(gb)&&MIT_PLANS[k].minutes===Number(minutes))||'smart'}
+function updatePrice(){const p=MIT_PLANS[selectedPlan]||MIT_PLANS.smart;const el=document.getElementById('price');if(el)el.innerHTML=p.price.toLocaleString('ru-RU')+' ₸ <span>/ месяц</span>'}
+function pickData(v){data=v;updatePrice()}
+function pickMins(v){mins=v;updatePrice()}
+function selectPlan(key){const p=MIT_PLANS[key];if(!p)return;selectedPlan=key;data=p.gb;mins=p.minutes;updatePrice();if(!currentUser){toast('Войди или зарегистрируйся, чтобы сохранить тариф');showAuth();setAuthMode('register');return;}saveTariff()}
 let timer;function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(timer);timer=setTimeout(()=>t.style.display='none',2600)}
 
 // MIT MOBILE backend: Supabase Auth + Postgres
@@ -274,16 +299,16 @@ async function loadTariff(){
  if(settings){data=settings.internet_gb;mins=settings.minutes;syncTariffUI()}
 }
 function syncTariffUI(){
- document.querySelectorAll('#dataChoice button').forEach(b=>b.classList.toggle('selected',Number.parseInt(b.textContent,10)===data));
- document.querySelectorAll('#minsChoice button').forEach(b=>b.classList.toggle('selected',Number.parseInt(b.textContent,10)===mins));
+ selectedPlan=planKeyFromSettings(data,mins);
+ const p=MIT_PLANS[selectedPlan];data=p.gb;mins=p.minutes;
  updatePrice();
- const cost=priceValue();
- document.getElementById('homePlanName').textContent='MIT Balance '+data;
+ const cost=p.price;
+ document.getElementById('homePlanName').textContent=p.name;
  document.getElementById('homeData').textContent=data+' ГБ';
  document.getElementById('homeMinutes').textContent=mins+' минут';
  document.getElementById('homeMonthly').textContent=cost.toLocaleString('ru-RU')+' ₸ / мес.';
 }
-function priceValue(){let p=data===20?1990:data===50?2990:4490;p+=mins===100?0:mins===300?500:1000;return p}
+function priceValue(){return (MIT_PLANS[selectedPlan]||MIT_PLANS.smart).price}
 async function saveTariff(){
  if(!currentUser){toast('Сначала войди в аккаунт');return}
  const {error}=await sb.from('user_tariff_settings').upsert({user_id:currentUser.id,internet_gb:data,minutes:mins,updated_at:new Date().toISOString()});
